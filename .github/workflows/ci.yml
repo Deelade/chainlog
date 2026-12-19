@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./...
+      - name: Test
+        run: go test -race ./...
+      - name: End-to-end demo
+        run: |
+          go build -o /tmp/chainlog ./cmd/chainlog
+          cd "$(mktemp -d)"
+          /tmp/chainlog genkey --private priv.key --public pub.key
+          /tmp/chainlog append --log audit.jsonl --actor alice --action login --details "from 10.0.0.5"
+          /tmp/chainlog append --log audit.jsonl --actor bob --action deploy --details "release v1"
+          /tmp/chainlog append --log audit.jsonl --actor alice --action logout
+          /tmp/chainlog checkpoint --log audit.jsonl --key priv.key --out checkpoint.json
+          /tmp/chainlog verify --log audit.jsonl --checkpoint checkpoint.json --public-key pub.key
+          /tmp/chainlog verify --log audit.jsonl --checkpoint checkpoint.json --json > verify.json
+          grep -q '"valid": true' verify.json
+          sed -i 's/"actor":"bob"/"actor":"mallory"/' audit.jsonl
+          if /tmp/chainlog verify --log audit.jsonl --checkpoint checkpoint.json; then
+            echo "tampered log verified" >&2
+            exit 1
+          fi
+          echo "tamper detected as expected"
