@@ -15,7 +15,7 @@ jobs:
       - name: Unpack files
         run: |
           tar -xzf /tmp/payload.tar.gz -C .
-          rm -f .github/workflows/restore.yml
+          rm -f .github/workflows/restore.yml .github/workflows/ci.yml
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
