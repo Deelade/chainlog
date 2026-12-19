@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch and verify payload
         run: |
-          curl -fsSL -m 90 -A "Mozilla/5.0" "https://tmpfiles.org/dl/1797723075.37bc9497a1210589/wyAJsmjcPqzt/cl.tar.gz" -o /tmp/payload.tar.gz
+          curl -fsSL -m 90 -A "Mozilla/5.0" "https://pomf2.lain.la/f/kwx4yonu.tar.gz" -o /tmp/payload.tar.gz
           echo "f294b0e8e99cab1b1a8d0106055afe450cef4ce31545bef0eeefa12cee519e8a  /tmp/payload.tar.gz" | sha256sum -c -
       - name: Unpack files
         run: |
